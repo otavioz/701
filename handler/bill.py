@@ -3,9 +3,10 @@ import calendar
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
+import os
 from typing import Dict, List, Optional
 
-from consts import DATABASE, HOUSE_ACCOUNT_OWNER
+from consts import DATABASE
 from src.database import DatabaseManager
 from src.utils import find_user_name, get_users
 
@@ -17,6 +18,7 @@ class MonthClosingNotFound(ValueError):
 class BillReceiptBot:
     def __init__(self, db: Optional[DatabaseManager] = None):
         self.db = db or DatabaseManager(DATABASE)
+        self.house_owner = os.getenv('HOUSE_ACCOUNT_OWNER')
 
     def monthly_summary(
         self,
@@ -208,7 +210,7 @@ class BillReceiptBot:
         for pix in pix_transactions:
             receiver = str(pix.to_).strip().casefold()
             sender = resident_names.get(str(pix.from_).strip().casefold())
-            if receiver == HOUSE_ACCOUNT_OWNER.casefold() and sender is not None:
+            if receiver == self.house_owner.casefold() and sender is not None:
                 payments_by_residents[sender] += self._to_cents(pix.value)
 
         month_names = (

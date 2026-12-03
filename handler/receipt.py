@@ -315,7 +315,13 @@ class ReceiptBot:
                 return
             
             # Create TXT content
-            txt_content = "🛒 *Items salvos*:\n\n"           
+            txt_content = (
+                "🛒 Informações da Compra:\n"
+                f"Em: {selected_items[0].shop}\n"
+                f"Por: {selected_items[0].owner}\n"
+                f"Na data de: {selected_items[0].date}\n"
+                "*Items selecionados*:\n\n")
+                    
             total = 0
             for i, item in enumerate(selected_items, 1):
                 txt_content += f"  {i}. {item.product_name}\n"

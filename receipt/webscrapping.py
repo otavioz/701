@@ -19,7 +19,8 @@ from urllib3 import HTTPConnectionPool
 import os
 from seleniumbase import SB
 
-from consts import UNDEFINED,EZCAPTCHA_URL
+from consts import UNDEFINED
+#LOCAL_EZCAPTCHA_URL = "http://127.0.0.1:8191/solve"
 from receipt.product import Product
 #sudo dnf install -y xorg-x11-server-Xvfb mesa-libGL liberation-fonts
 
@@ -29,6 +30,7 @@ class WebScraper:
     
     def __init__(self):
         self.driver = None
+        self.ezurl = os.getenv('EZCAPTCHA_URL')
         #self._setup_driver()
     
     #def _setup_driver(self):
@@ -124,7 +126,6 @@ class WebScraper:
 
     def get_datakey(self,url):
         self._setup_driver()
-        #print(url)
         sitekey = ''
         try:
             self.driver.get(url)
@@ -148,7 +149,7 @@ class WebScraper:
             data = {"sitekey": datakey,
                 "siteurl":url
                 }
-            response = requests.post(EZCAPTCHA_URL, json=data)
+            response = requests.post(self.ezurl, json=data)
             
             # Check if the service responded successfully
             if response.status_code == 200:
@@ -159,7 +160,7 @@ class WebScraper:
             logger.error(f'Failed on EZCAPTCHA {response.text}')
             return 0
         except requests.exceptions.ConnectionError:
-            print("Error: Could not connect to the service. Is it running?")
+            logger.error(f"Could not connect to the service ({self.ezurl}). Is it running?")
 
         
     @DeprecationWarning #deprecated("Use get_page_with_token() instead")
@@ -284,11 +285,11 @@ class WebScraper:
                         
         # Find table with key "collapseTwo" to get the ID
         try:
-            access_key = soup.find('div', {'id': 'collapseTwo'}).find('tbody').find_all('td')[1].get_text(strip=True)
+            access_key = soup.find('div', {'id': 'collapseTwo'}).find('tbody').find_all('td')
             if not access_key:
                 logger.error("Access key not found in the page source")
-                access_key = ''
-            access_key = access_key.replace('/', '').replace('-', '').replace('.', '')
+                access_key = UNDEFINED
+            access_key = access_key[1].get_text(strip=True).replace('/', '').replace('-', '').replace('.', '')
         except IndexError:
             logger.info("Table with ID 'collapseTwo' not found")
             access_key = UNDEFINED

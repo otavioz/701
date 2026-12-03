@@ -18,6 +18,7 @@ tinydb = "*"
 pytesseract = "*"
 pillow = "*"
 seleniumbase = "*"
+telegram = "*"
 
 [dev-packages]
 

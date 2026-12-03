@@ -5,7 +5,6 @@ import os
 import logging
 from receipt.pix import InterPix, NuPix, Pix
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # If you're on Windows, you might need to specify the tesseract path:
