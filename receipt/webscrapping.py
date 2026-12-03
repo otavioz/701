@@ -31,18 +31,35 @@ class WebScraper:
         self.driver = None
         #self._setup_driver()
     
+    #def _setup_driver(self):
+    #    """Setup Chrome driver"""
+    #    chrome_options = Options()
+    #    #chrome_options.add_argument("--headless=new")
+    #    chrome_options.add_argument("--no-sandbox")
+    #    chrome_options.add_argument("--disable-dev-shm-usage")
+    #    chrome_options.add_argument("--disable-blink-features=AutomationControlled")
+    #    chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
+    #    chrome_options.add_experimental_option('useAutomationExtension', False)
+    #    
+    #    self.driver = webdriver.Chrome(options=chrome_options)
+    #    self.driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+
     def _setup_driver(self):
         """Setup Chrome driver"""
         chrome_options = Options()
-        #chrome_options.add_argument("--headless=new")
+        chrome_options.add_argument("--headless=new")  # Keep commented ONLY if launching bot via xvfb-run -a
         chrome_options.add_argument("--no-sandbox")
         chrome_options.add_argument("--disable-dev-shm-usage")
+        chrome_options.add_argument("--remote-debugging-pipe")  # Avoids TCP socket Permission denied (13)
         chrome_options.add_argument("--disable-blink-features=AutomationControlled")
         chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
-        chrome_options.add_experimental_option('useAutomationExtension', False)
-        
+        chrome_options.add_experimental_option("useAutomationExtension", False)
+
         self.driver = webdriver.Chrome(options=chrome_options)
-        self.driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+        self.driver.execute_script(
+            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+    )
+
 
     def get_page_with_token(self,target_url, turnstile_token):
         self._setup_driver()
@@ -107,7 +124,7 @@ class WebScraper:
 
     def get_datakey(self,url):
         self._setup_driver()
-        print(url)
+        #print(url)
         sitekey = ''
         try:
             self.driver.get(url)
@@ -259,23 +276,28 @@ class WebScraper:
                 shop = sub_table[3].find('tbody').find('td').get_text(strip=True)
                 date = sub_table[5].find('tbody').find_all('td')[3].get_text(strip=True)
             except IndexError:
+                logger.info("DIV to get owner, shop and date not found")
                 pass
             
         if owner == '':
             owner = user_id
                         
         # Find table with key "collapseTwo" to get the ID
-        access_key = soup.find('div', {'id': 'collapseTwo'}).find('tbody').find_all('td')[1].get_text(strip=True)
-        if not access_key:
-            logger.error("Access key not found in the page source")
-            access_key = ''
-        access_key = access_key.replace('/', '').replace('-', '').replace('.', '')
+        try:
+            access_key = soup.find('div', {'id': 'collapseTwo'}).find('tbody').find_all('td')[1].get_text(strip=True)
+            if not access_key:
+                logger.error("Access key not found in the page source")
+                access_key = ''
+            access_key = access_key.replace('/', '').replace('-', '').replace('.', '')
+        except IndexError:
+            logger.info("Table with ID 'collapseTwo' not found")
+            access_key = UNDEFINED
 
 
          # Find table with ID "myTable"
         table = soup.find('tbody', {'id': 'myTable'})
         if not table:
-            logger.error("Table with ID 'myTable' not found")
+            logger.info("Table with ID 'myTable' not found")
             return []
 
         items = []
