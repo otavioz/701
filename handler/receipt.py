@@ -316,10 +316,10 @@ class ReceiptBot:
             
             # Create TXT content
             txt_content = (
-                "🛒 Informações da Compra:\n"
-                f"Em: {selected_items[0].shop}\n"
+                "🛒 *Informações da Compra:*\n"
+                f"De:  {selected_items[0].shop}\n"
                 f"Por: {selected_items[0].owner}\n"
-                f"Na data de: {selected_items[0].date}\n"
+                f"Em:  {selected_items[0].date.strftime("'%d/%m/%Y %H:%M'")}\n\n"
                 "*Items selecionados*:\n\n")
                     
             total = 0
