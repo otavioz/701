@@ -319,7 +319,7 @@ class ReceiptBot:
                 "🛒 *Informações da Compra:*\n"
                 f"De:  {selected_items[0].shop}\n"
                 f"Por: {selected_items[0].owner}\n"
-                f"Em:  {selected_items[0].date.strftime("'%d/%m/%Y %H:%M'")}\n\n"
+                f"Em:  {selected_items[0].date.strftime('%d/%m/%Y %H:%M')}\n\n"
                 "*Items selecionados*:\n\n")
                     
             total = 0
