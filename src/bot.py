@@ -282,9 +282,12 @@ class AP701Bot:
         help_text = """
         🏳‍🌈 *Bot do 701* 🏢
                        
-        *Comandos:*
-        /qr ou foto: 
-            Extrairei as compras feitas pelo QRCode\.
+        *Funções:*
+        /qr ou url: 
+            Extrairei as compras feitas através do QRCode\.
+
+        foto: 
+            Identificarei se é um comprovante de PIX ou Comprovante Fiscal e farei a análise\.
         
         /dcompras:
             Retorna um _\.csv_ contendo todos as compras realizadas no mês por todos os moradores\.

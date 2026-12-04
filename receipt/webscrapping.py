@@ -251,9 +251,13 @@ class WebScraper:
             if self.driver:
                 self.driver.quit()
 
-    def scrap_items(self, page_source, user_id):
+    def scrap_items(self, page_source, user_id, save=True):
         # Get page source and parse with BeautifulSoup
         soup = BeautifulSoup(page_source, 'html.parser')
+
+        if save:
+            self.save_html(page_source)
+
 
         # Find div with div "accordion"
         table = soup.find('div', {'id': 'accordion'})
@@ -289,7 +293,7 @@ class WebScraper:
             if not access_key:
                 logger.error("Access key not found in the page source")
                 access_key = UNDEFINED
-            access_key = access_key[1].get_text(strip=True).replace('/', '').replace('-', '').replace('.', '')
+            access_key = access_key[0].get_text(strip=True).replace('/', '').replace('-', '').replace('.', '')
         except IndexError:
             logger.info("Table with ID 'collapseTwo' not found")
             access_key = UNDEFINED
@@ -313,9 +317,22 @@ class WebScraper:
                                         price = tds[3].get_text(strip=True),
                                         owner = owner,
                                         shop = shop,
-                                        date = date))
+                                        date = date,
+                                        access_key=access_key))
     
         
         #logger.info(f"Found {len(items)} items")
         return items
-    
+
+    def save_html(self,source):
+        # Save the HTML currently loaded in the browser
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_dir = Path("downloads")
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        html_path = output_dir / f"timeout_{timestamp}.html"
+
+        html_path.write_text(
+            source,
+            encoding="utf-8"
+        )
